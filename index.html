@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PG-SGA 病人整體營養狀況評估表</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Microsoft JhengHei', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .tabs {
+            display: flex;
+            background: #f8f9fa;
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px;
+            background: #e9ecef;
+            border: none;
+            cursor: pointer;
+            font-size: 1.1em;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            border-bottom: 3px solid transparent;
+        }
+
+        .tab-button.active {
+            background: white;
+            border-bottom: 3px solid #4a90e2;
+            color: #4a90e2;
+        }
+
+        .tab-button:hover {
+            background: #dee2e6;
+        }
+
+        .tab-content {
+            display: none;
+            padding: 30px;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .form-section {
+            background: #f8f9fa;
+            margin: 20px 0;
+            padding: 25px;
+            border-radius: 10px;
+            border-left: 5px solid #4a90e2;
+        }
+
+        .form-section h3 {
+            color: #2c3e50;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+        }
+
+        .form-section h3::before {
+            content: "📋";
+            margin-right: 10px;
+            font-size: 1.2em;
+        }
+
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 250px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #34495e;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s ease;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #4a90e2;
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.1);
+        }
+
+        .radio-group,
+        .checkbox-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin: 15px 0;
+        }
+
+        .radio-item,
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .radio-item:hover,
+        .checkbox-item:hover {
+            background: #f1f3f4;
+            border-color: #4a90e2;
+        }
+
+        .radio-item input,
+        .checkbox-item input {
+            margin-right: 10px;
+            width: auto;
+        }
+
+        .score-display {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-weight: bold;
+            font-size: 1.2em;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(40, 167, 69, 0.3);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin: 30px 0;
+        }
+
+        .btn {
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(45deg, #4a90e2, #357abd);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(45deg, #28a745, #20c997);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(45deg, #ffc107, #e0a800);
+            color: #212529;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .records-container {
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .record-item {
+            background: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 10px;
+            margin: 15px 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .record-item:hover {
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            transform: translateY(-2px);
+        }
+
+        .record-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #dee2e6;
+        }
+
+        .record-info {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .info-item {
+            background: white;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid #4a90e2;
+        }
+
+        .total-score-large {
+            background: linear-gradient(45deg, #dc3545, #c82333);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 2em;
+            font-weight: bold;
+            margin: 20px 0;
+            box-shadow: 0 5px 20px rgba(220, 53, 69, 0.3);
+        }
+
+        .advice-box {
+            background: linear-gradient(45deg, #17a2b8, #138496);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                margin: 10px;
+                border-radius: 10px;
+            }
+
+            .header {
+                padding: 20px;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .form-row {
+                flex-direction: column;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .tabs {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 PG-SGA 營養評估系統</h1>
+            <p>Patient-Generated Subjective Global Assessment</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('survey')">📝 填寫問卷</button>
+            <button class="tab-button" onclick="switchTab('records')">📊 查看記錄</button>
+            <button class="tab-button" onclick="switchTab('export')">💾 匯出資料</button>
+        </div>
+
+        <!-- 問卷填寫頁面 -->
+        <div id="survey" class="tab-content active">
+            <form id="pgsga-form">
+                <div class="form-section">
+                    <h3>基本資料</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="date">評估日期:</label>
+                            <input type="date" id="date" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="name">姓名:</label>
+                            <input type="text" id="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="number">病歷號:</label>
+                            <input type="text" id="number" required>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="age">年齡:</label>
+                            <input type="number" id="age" min="1" max="120" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">性別:</label>
+                            <select id="gender" required>
+                                <option value="">請選擇性別</option>
+                                <option value="male">男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>治療方式:</label>
+                            <div class="checkbox-group" style="flex-direction: row; flex-wrap: wrap;">
+                                <div class="checkbox-item" style="flex: none; margin: 5px;">
+                                    <input type="checkbox" id="surgery" name="treatment" value="surgery">
+                                    <label for="surgery">手術</label>
+                                </div>
+                                <div class="checkbox-item" style="flex: none; margin: 5px;">
+                                    <input type="checkbox" id="radiation" name="treatment" value="radiation">
+                                    <label for="radiation">放療</label>
+                                </div>
+                                <div class="checkbox-item" style="flex: none; margin: 5px;">
+                                    <input type="checkbox" id="chemotherapy" name="treatment" value="chemotherapy">
+                                    <label for="chemotherapy">化療</label>
+                                </div>
+                                <div class="checkbox-item" style="flex: none; margin: 5px;">
+                                    <input type="checkbox" id="other_treatment" name="treatment" value="other">
+                                    <label for="other_treatment">其他</label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h3>A1. 體重變化</h3>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="currentWeight">目前體重 (公斤):</label>
+                            <input type="number" id="currentWeight" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="height">身高 (公分):</label>
+                            <input type="number" id="height" step="0.1" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="oneMonthWeight">一個月前體重 (公斤):</label>
+                            <input type="number" id="oneMonthWeight" step="0.1">
+                        </div>
+                        <div class="form-group">
+                            <label for="sixMonthWeight">六個月前體重 (公斤):</label>
+                            <input type="number" id="sixMonthWeight" step="0.1">
+                        </div>
+                    </div>
+                    
+                    <label><strong>兩個星期前，體重是呈現 (Acute):</strong></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="acuteWeight" value="1" id="acute1">
+                            <label for="acute1">降低 (1分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="acuteWeight" value="0" id="acute0">
+                            <label for="acute0">沒有改變 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="acuteWeight" value="0" id="acute_inc">
+                            <label for="acute_inc">增加 (0分)</label>
+                        </div>
+                    </div>
+
+                    <label><strong>體重變化 (Sub-acute):</strong></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="subAcuteWeight" value="4" id="sub4">
+                            <label for="sub4">≥10%/1個月 (≥20%/6個月) - 4分</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="subAcuteWeight" value="3" id="sub3">
+                            <label for="sub3">5-9.9%/1個月 (10%-19.9%/6個月) - 3分</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="subAcuteWeight" value="2" id="sub2">
+                            <label for="sub2">3-4.9%/1個月 (6-9.9%/6個月) - 2分</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="subAcuteWeight" value="1" id="sub1">
+                            <label for="sub1">2-2.9%/1個月 (2-5.9%/6個月) - 1分</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="subAcuteWeight" value="0" id="sub0">
+                            <label for="sub0">0-1.9%/1個月 (0-1.9%/6個月) - 0分</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="A1-score">A1 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>A2. 攝食情況</h3>
+                    <label><strong>最近幾個月攝食量，與平常比較:</strong></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="intakeComparison" value="0" id="intake_same">
+                            <label for="intake_same">沒改變 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="intakeComparison" value="0" id="intake_more">
+                            <label for="intake_more">多 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="intakeComparison" value="1" id="intake_less">
+                            <label for="intake_less">少 (1分)</label>
+                        </div>
+                    </div>
+
+                    <label><strong>目前狀況:</strong></label>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="1" id="normal_less">
+                            <label for="normal_less">正常飲食，但較少 (1分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="2" id="little_solid">
+                            <label for="little_solid">少許固體食物 (2分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="3" id="liquid_food">
+                            <label for="liquid_food">液體食物 (3分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="3" id="supplements">
+                            <label for="supplements">營養補充品 (3分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="4" id="very_little">
+                            <label for="very_little">非常少 (4分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="currentIntake" value="0" id="tube_iv">
+                            <label for="tube_iv">僅靠管灌餵食或靜脈注射營養 (0分)</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="A2-score">A2 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>A3. 腸胃症狀</h3>
+                    <label><strong>有無下列問題影響近兩星期攝食情形:</strong></label>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="0" id="no_problem">
+                            <label for="no_problem">沒有問題 (0分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="3" id="no_appetite">
+                            <label for="no_appetite">沒食慾、不想吃 (3分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="nausea">
+                            <label for="nausea">噁心 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="3" id="vomiting">
+                            <label for="vomiting">嘔吐 (3分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="constipation">
+                            <label for="constipation">便秘 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="3" id="diarrhea">
+                            <label for="diarrhea">腹瀉 (3分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="2" id="mouth_pain">
+                            <label for="mouth_pain">口痛 (2分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="dry_mouth">
+                            <label for="dry_mouth">口乾 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="smell_problem">
+                            <label for="smell_problem">嗅覺困擾 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="no_interest">
+                            <label for="no_interest">沒興趣 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="swallow_difficulty">
+                            <label for="swallow_difficulty">吞嚥困難 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="early_satiety">
+                            <label for="early_satiety">易飽脹 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="pain">
+                            <label for="pain">疼痛部位 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="symptoms" value="1" id="other_symptoms">
+                            <label for="other_symptoms">其他 (1分) - 沮喪、經濟或牙齒問題</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="A3-score">A3 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>A4. 身體活動與功能狀況</h3>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="activityStatus" value="0" id="normal_activity">
+                            <label for="normal_activity">正常 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="activityStatus" value="1" id="mild_limited">
+                            <label for="mild_limited">輕微受限但日常生活仍能自我料理 (1分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="activityStatus" value="2" id="severe_limited">
+                            <label for="severe_limited">嚴重受限但臥床或靜坐不超過半天 (2分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="activityStatus" value="3" id="bedridden">
+                            <label for="bedridden">長時間臥床或靜坐到幾乎完全臥床 (3分)</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="A4-score">A4 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>B. 與疾病營養需求相關</h3>
+                    <div class="checkbox-group">
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="diseaseRelated" value="1" id="cancer">
+                            <label for="cancer">癌症 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="diseaseRelated" value="1" id="aids">
+                            <label for="aids">後天免疫不全症候群 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="diseaseRelated" value="1" id="pressure_ulcer">
+                            <label for="pressure_ulcer">褥瘡 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="diseaseRelated" value="1" id="trauma">
+                            <label for="trauma">創傷 (1分)</label>
+                        </div>
+                        <div class="checkbox-item">
+                            <input type="checkbox" name="diseaseRelated" value="1" id="elderly">
+                            <label for="elderly">65歲以上 (1分)</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="B-score">B 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>C. 代謝壓力</h3>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="metabolicStress" value="0" id="no_stress">
+                            <label for="no_stress">沒有發燒、無類固醇、無壓力 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="metabolicStress" value="1" id="low_stress">
+                            <label for="low_stress">&lt;38℃、發燒時數&lt;72h、類固醇&lt;10mg prednisone/d 低度壓力 (1分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="metabolicStress" value="2" id="moderate_stress">
+                            <label for="moderate_stress">38〜38.8℃、發燒時數72h、類固醇10〜30mg prednisone/d 中度壓力 (2分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="metabolicStress" value="3" id="high_stress">
+                            <label for="high_stress">&gt;38.8℃、發燒時&gt;72h、類固醇&gt;30mg prednisone/d 高度壓力 (3分)</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="C-score">C 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <h3>D. 身體檢查</h3>
+                    <div class="radio-group">
+                        <div class="radio-item">
+                            <input type="radio" name="physicalExam" value="0" id="no_deficit">
+                            <label for="no_deficit">沒缺乏 (0分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="physicalExam" value="1" id="mild_deficit">
+                            <label for="mild_deficit">輕度缺乏 (1分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="physicalExam" value="2" id="moderate_deficit">
+                            <label for="moderate_deficit">中度缺乏 (2分)</label>
+                        </div>
+                        <div class="radio-item">
+                            <input type="radio" name="physicalExam" value="3" id="severe_deficit">
+                            <label for="severe_deficit">重度缺乏 (3分)</label>
+                        </div>
+                    </div>
+                    <div class="score-display" id="D-score">D 得分: 0</div>
+                </div>
+
+                <div class="form-section">
+                    <div class="total-score-large" id="totalScore">總分: 0</div>
+                    <div class="advice-box" id="advice"></div>
+                </div>
+
+                <div class="button-group">
+                    <button type="submit" class="btn btn-success">💾 儲存問卷</button>
+                    <button type="button" class="btn btn-warning" onclick="resetForm()">🔄 重設表單</button>
+                </div>
+            </form>
+        </div>
+
+        <!-- 查看記錄頁面 -->
+        <div id="records" class="tab-content">
+            <div class="form-section">
+                <h3>📊 問卷記錄</h3>
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="loadRecords()">🔄 重新載入</button>
+                    <button class="btn btn-warning" onclick="clearAllRecords()">🗑️ 清除所有記錄</button>
+                </div>
+                <div id="recordsList" class="records-container">
+                    <!-- 記錄會動態載入到這裡 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 匯出資料頁面 -->
+        <div id="export" class="tab-content">
+            <div class="form-section">
+                <h3>💾 資料匯出</h3>
+                <p>將所有問卷資料匯出為不同格式，方便後續分析和保存。</p>
+                <div class="button-group">
+                    <button class="btn btn-success" onclick="exportToJSON()">📄 匯出 JSON</button>
+                    <button class="btn btn-primary" onclick="exportToCSV()">📊 匯出 CSV</button>
+                    <button class="btn btn-warning" onclick="exportToHTML()">🌐 匯出 HTML 報告</button>
+                </div>
+                <div id="exportResult" style="margin-top: 20px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allRecords = [];
+
+        // 載入已存儲的記錄
+        function loadStoredRecords() {
+            const stored = localStorage.getItem('pgsga_records');
+            if (stored) {
+                try {
+                    allRecords = JSON.parse(stored);
+                } catch (e) {
+                    console.error('載入記錄失敗:', e);
+                    allRecords = [];
+                }
+            }
+        }
+
+        // 儲存記錄到本地
+        function saveRecords() {
+            try {
+                localStorage.setItem('pgsga_records', JSON.stringify(allRecords));
+            } catch (e) {
+                console.error('儲存記錄失敗:', e);
+                alert('儲存失敗，可能是儲存空間不足');
+            }
+        }
+
+        // 切換標籤頁
+        function switchTab(tabName) {
+            // 隱藏所有標籤內容
+            document.querySelectorAll('.tab-content').forEach(content => {
+                content.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+
+            // 顯示選中的標籤
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            // 如果切換到記錄頁面，載入記錄
+            if (tabName === 'records') {
+                loadRecords();
+            }
+        }
+
+        // 計算分數
+        function calculateScores() {
+            // A1 分數計算
+            const acuteWeight = parseInt(document.querySelector('input[name="acuteWeight"]:checked')?.value || 0);
+            const subAcuteWeight = parseInt(document.querySelector('input[name="subAcuteWeight"]:checked')?.value || 0);
+            const a1Score = acuteWeight + subAcuteWeight;
+            document.getElementById('A1-score').textContent = `A1 得分: ${a1Score}`;
+
+            // A2 分數計算（取最高分）
+            const intakeComparison = parseInt(document.querySelector('input[name="intakeComparison"]:checked')?.value || 0);
+            const currentIntake = parseInt(document.querySelector('input[name="currentIntake"]:checked')?.value || 0);
+            const a2Score = Math.max(intakeComparison, currentIntake);
+            document.getElementById('A2-score').textContent = `A2 得分: ${a2Score}`;
+
+            // A3 分數計算
+            const symptoms = document.querySelectorAll('input[name="symptoms"]:checked');
+            const a3Score = Array.from(symptoms).reduce((sum, symptom) => sum + parseInt(symptom.value), 0);
+            document.getElementById('A3-score').textContent = `A3 得分: ${a3Score}`;
+
+            // A4 分數計算
+            const a4Score = parseInt(document.querySelector('input[name="activityStatus"]:checked')?.value || 0);
+            document.getElementById('A4-score').textContent = `A4 得分: ${a4Score}`;
+
+            // B 分數計算
+            const diseaseRelated = document.querySelectorAll('input[name="diseaseRelated"]:checked');
+            const bScore = Array.from(diseaseRelated).reduce((sum, disease) => sum + parseInt(disease.value), 0);
+            document.getElementById('B-score').textContent = `B 得分: ${bScore}`;
+
+            // C 分數計算
+            const cScore = parseInt(document.querySelector('input[name="metabolicStress"]:checked')?.value || 0);
+            document.getElementById('C-score').textContent = `C 得分: ${cScore}`;
+
+            // D 分數計算
+            const dScore = parseInt(document.querySelector('input[name="physicalExam"]:checked')?.value || 0);
+            document.getElementById('D-score').textContent = `D 得分: ${dScore}`;
+
+            // 計算總分
+            const totalScore = a1Score + a2Score + a3Score + a4Score + bScore + cScore + dScore;
+            document.getElementById('totalScore').textContent = `總分: ${totalScore}`;
+
+            // 提供建議
+            let advice = '';
+            if (totalScore >= 9) {
+                advice = '🚨 嚴重營養不良風險 - 建議立即營養介入治療';
+            } else if (totalScore >= 4) {
+                advice = '⚠️ 中度營養不良風險 - 建議營養評估與監測';
+            } else {
+                advice = '✅ 營養狀況良好 - 持續監測即可';
+            }
+            document.getElementById('advice').textContent = advice;
+
+            return {
+                a1Score, a2Score, a3Score, a4Score, bScore, cScore, dScore, totalScore, advice
+            };
+        }
+
+        // 收集表單資料
+        function collectFormData() {
+            const formData = {
+                // 基本資料
+                date: document.getElementById('date').value,
+                name: document.getElementById('name').value,
+                number: document.getElementById('number').value,
+                age: document.getElementById('age').value,
+                gender: document.getElementById('gender').value,
+                treatment: Array.from(document.querySelectorAll('input[name="treatment"]:checked')).map(cb => cb.value),
+                
+                // 體重相關
+                currentWeight: document.getElementById('currentWeight').value,
+                height: document.getElementById('height').value,
+                oneMonthWeight: document.getElementById('oneMonthWeight').value,
+                sixMonthWeight: document.getElementById('sixMonthWeight').value,
+                
+                // 問卷選項
+                acuteWeight: document.querySelector('input[name="acuteWeight"]:checked')?.value,
+                subAcuteWeight: document.querySelector('input[name="subAcuteWeight"]:checked')?.value,
+                intakeComparison: document.querySelector('input[name="intakeComparison"]:checked')?.value,
+                currentIntake: document.querySelector('input[name="currentIntake"]:checked')?.value,
+                symptoms: Array.from(document.querySelectorAll('input[name="symptoms"]:checked')).map(cb => cb.value),
+                activityStatus: document.querySelector('input[name="activityStatus"]:checked')?.value,
+                diseaseRelated: Array.from(document.querySelectorAll('input[name="diseaseRelated"]:checked')).map(cb => cb.value),
+                metabolicStress: document.querySelector('input[name="metabolicStress"]:checked')?.value,
+                physicalExam: document.querySelector('input[name="physicalExam"]:checked')?.value,
+                
+                // 分數和建議
+                scores: calculateScores(),
+                timestamp: new Date().toISOString()
+            };
+            
+            return formData;
+        }
+
+        // 重設表單
+        function resetForm() {
+            if (confirm('確定要重設所有表單內容嗎？')) {
+                document.getElementById('pgsga-form').reset();
+                // 重設日期為今天
+                document.getElementById('date').value = new Date().toISOString().split('T')[0];
+                calculateScores();
+            }
+        }
+
+        // 載入記錄
+        function loadRecords() {
+            const recordsList = document.getElementById('recordsList');
+            
+            if (allRecords.length === 0) {
+                recordsList.innerHTML = `
+                    <div style="text-align: center; padding: 50px; color: #666;">
+                        <h3>📝 尚無問卷記錄</h3>
+                        <p>請先填寫問卷並儲存</p>
+                    </div>
+                `;
+                return;
+            }
+
+            // 按日期排序（最新的在前面）
+            const sortedRecords = [...allRecords].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+            
+            recordsList.innerHTML = sortedRecords.map((record, index) => `
+                <div class="record-item">
+                    <div class="record-header">
+                        <h4>🏥 ${record.name} (${record.number})</h4>
+                        <div>
+                            <span style="background: #e9ecef; padding: 5px 10px; border-radius: 5px; margin-right: 10px;">
+                                ${new Date(record.date).toLocaleDateString('zh-TW')}
+                            </span>
+                            <button class="btn btn-warning" style="padding: 5px 10px; font-size: 0.9em;" onclick="deleteRecord(${allRecords.indexOf(record)})">
+                                🗑️ 刪除
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="record-info">
+                        <div class="info-item">
+                            <strong>基本資料:</strong><br>
+                            年齡: ${record.age} 歲, 性別: ${record.gender === 'male' ? '男' : '女'}<br>
+                            身高: ${record.height} cm, 體重: ${record.currentWeight} kg
+                        </div>
+                        <div class="info-item">
+                            <strong>治療方式:</strong><br>
+                            ${record.treatment.length > 0 ? record.treatment.map(t => {
+                                const treatments = {surgery: '手術', radiation: '放療', chemotherapy: '化療', other: '其他'};
+                                return treatments[t] || t;
+                            }).join(', ') : '無'}
+                        </div>
+                        <div class="info-item">
+                            <strong>各項得分:</strong><br>
+                            A1: ${record.scores.a1Score}, A2: ${record.scores.a2Score}, A3: ${record.scores.a3Score}, A4: ${record.scores.a4Score}<br>
+                            B: ${record.scores.bScore}, C: ${record.scores.cScore}, D: ${record.scores.dScore}
+                        </div>
+                        <div class="info-item">
+                            <strong style="color: ${record.scores.totalScore >= 9 ? '#dc3545' : record.scores.totalScore >= 4 ? '#ffc107' : '#28a745'};">
+                                總分: ${record.scores.totalScore}
+                            </strong><br>
+                            ${record.scores.advice}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 刪除記錄
+        function deleteRecord(index) {
+            if (confirm('確定要刪除這筆記錄嗎？')) {
+                allRecords.splice(index, 1);
+                saveRecords();
+                loadRecords();
+            }
+        }
+
+        // 清除所有記錄
+        function clearAllRecords() {
+            if (confirm('確定要刪除所有記錄嗎？此操作無法復原！')) {
+                allRecords = [];
+                saveRecords();
+                loadRecords();
+            }
+        }
+
+        // 匯出為 JSON
+        function exportToJSON() {
+            const dataStr = JSON.stringify(allRecords, null, 2);
+            const blob = new Blob([dataStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pgsga_records_${new Date().toISOString().split('T')[0]}.json`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            document.getElementById('exportResult').innerHTML = '✅ JSON 檔案已下載';
+        }
+
+        // 匯出為 CSV
+        function exportToCSV() {
+            if (allRecords.length === 0) {
+                alert('沒有資料可以匯出');
+                return;
+            }
+
+            const headers = [
+                '日期', '姓名', '病歷號', '年齡', '性別', '身高', '目前體重', '一個月前體重', '六個月前體重',
+                'A1得分', 'A2得分', 'A3得分', 'A4得分', 'B得分', 'C得分', 'D得分', '總分', '建議'
+            ];
+
+            const csvContent = [
+                headers.join(','),
+                ...allRecords.map(record => [
+                    record.date,
+                    record.name,
+                    record.number,
+                    record.age,
+                    record.gender === 'male' ? '男' : '女',
+                    record.height,
+                    record.currentWeight,
+                    record.oneMonthWeight,
+                    record.sixMonthWeight,
+                    record.scores.a1Score,
+                    record.scores.a2Score,
+                    record.scores.a3Score,
+                    record.scores.a4Score,
+                    record.scores.bScore,
+                    record.scores.cScore,
+                    record.scores.dScore,
+                    record.scores.totalScore,
+                    `"${record.scores.advice}"`
+                ].join(','))
+            ].join('\n');
+
+            const blob = new Blob(['\ufeff' + csvContent], { type: 'text/csv;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pgsga_records_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            document.getElementById('exportResult').innerHTML = '✅ CSV 檔案已下載';
+        }
+
+        // 匯出為 HTML 報告
+        function exportToHTML() {
+            if (allRecords.length === 0) {
+                alert('沒有資料可以匯出');
+                return;
+            }
+
+            const htmlContent = `
+                <!DOCTYPE html>
+                <html lang="zh-TW">
+                <head>
+                    <meta charset="UTF-8">
+                    <title>PG-SGA 營養評估報告</title>
+                    <style>
+                        body { font-family: 'Microsoft JhengHei', Arial, sans-serif; margin: 20px; }
+                        .header { text-align: center; margin-bottom: 30px; }
+                        .record { border: 1px solid #ddd; margin: 20px 0; padding: 15px; border-radius: 5px; }
+                        .score { font-weight: bold; color: #d32f2f; }
+                        table { width: 100%; border-collapse: collapse; margin: 10px 0; }
+                        th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
+                        th { background-color: #f5f5f5; }
+                    </style>
+                </head>
+                <body>
+                    <div class="header">
+                        <h1>PG-SGA 病人整體營養狀況評估報告</h1>
+                        <p>報告生成時間: ${new Date().toLocaleString('zh-TW')}</p>
+                    </div>
+                    
+                    ${allRecords.map(record => `
+                        <div class="record">
+                            <h3>${record.name} (${record.number}) - ${new Date(record.date).toLocaleDateString('zh-TW')}</h3>
+                            <table>
+                                <tr><th>項目</th><th>內容</th></tr>
+                                <tr><td>基本資料</td><td>年齡: ${record.age} 歲, 性別: ${record.gender === 'male' ? '男' : '女'}</td></tr>
+                                <tr><td>身體測量</td><td>身高: ${record.height} cm, 體重: ${record.currentWeight} kg</td></tr>
+                                <tr><td>各項得分</td><td>A1: ${record.scores.a1Score}, A2: ${record.scores.a2Score}, A3: ${record.scores.a3Score}, A4: ${record.scores.a4Score}, B: ${record.scores.bScore}, C: ${record.scores.cScore}, D: ${record.scores.dScore}</td></tr>
+                                <tr><td class="score">總分</td><td class="score">${record.scores.totalScore}</td></tr>
+                                <tr><td>建議</td><td>${record.scores.advice}</td></tr>
+                            </table>
+                        </div>
+                    `).join('')}
+                </body>
+                </html>
+            `;
+
+            const blob = new Blob([htmlContent], { type: 'text/html;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `pgsga_report_${new Date().toISOString().split('T')[0]}.html`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            document.getElementById('exportResult').innerHTML = '✅ HTML 報告已下載';
+        }
+
+        // 表單提交處理
+        document.getElementById('pgsga-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const formData = collectFormData();
+            
+            // 驗證必填欄位
+            if (!formData.date || !formData.name || !formData.number || !formData.age || !formData.gender) {
+                alert('請填寫所有必填欄位');
+                return;
+            }
+            
+            // 儲存記錄
+            allRecords.push(formData);
+            saveRecords();
+            
+            alert('問卷已成功儲存！');
+            
+            // 切換到記錄頁面
+            switchTab('records');
+        });
+
+        // 頁面載入時的初始化
+        document.addEventListener('DOMContentLoaded', function() {
+            // 載入已存儲的記錄
+            loadStoredRecords();
+            
+            // 設定今天日期
+            document.getElementById('date').value = new Date().toISOString().split('T')[0];
+            
+            // 為所有輸入元素添加事件監聽器
+            document.querySelectorAll('input, select').forEach(input => {
+                input.addEventListener('change', calculateScores);
+            });
+            
+            // 初始計算分數
+            calculateScores();
+        });
+    </script>
+</body>
+</html>
